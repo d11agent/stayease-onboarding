@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayEase — Hotel Onboarding</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600&display=swap');
+
+  :root {
+    --midnight: #0D1B2A;
+    --deep-blue: #1A2E45;
+    --glacier: #4A90D9;
+    --glacier-light: #6BA8E8;
+    --saffron: #E8A838;
+    --saffron-light: #F0C060;
+    --snow: #F5F7FA;
+    --mist: #E8EDF3;
+    --text-main: #1A2E45;
+    --text-muted: #6B7A8D;
+    --success: #2ECC71;
+    --border: #D1DCE8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--snow);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--midnight);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    color: var(--saffron);
+    font-size: 22px;
+    letter-spacing: 0.5px;
+  }
+
+  .logo span {
+    color: var(--glacier-light);
+  }
+
+  .header-tag {
+    margin-left: auto;
+    background: rgba(74,144,217,0.15);
+    color: var(--glacier-light);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Progress Bar */
+  .progress-wrap {
+    background: var(--deep-blue);
+    padding: 14px 24px;
+  }
+
+  .progress-label {
+    color: var(--mist);
+    font-size: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    height: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, var(--glacier), var(--saffron));
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--midnight) 0%, var(--deep-blue) 100%);
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '🏔';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.04;
+    top: -20px;
+    right: -20px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    color: white;
+    font-size: 26px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .hero-title span { color: var(--saffron); }
+
+  .hero-sub {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 340px;
+    margin: 0 auto 20px;
+  }
+
+  .hero-note {
+    background: rgba(74,144,217,0.15);
+    border: 1px solid rgba(74,144,217,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--glacier-light);
+    font-size: 13px;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  /* Main */
+  .main { padding: 24px 16px 40px; max-width: 560px; margin: 0 auto; }
+
+  /* Section */
+  .section {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .section-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--midnight), var(--deep-blue));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--midnight);
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Fields */
+  .field { margin-bottom: 18px; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .field .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 400;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+    background: var(--snow);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--glacier);
+    box-shadow: 0 0 0 3px rgba(74,144,217,0.1);
+    background: white;
+  }
+
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* Room table */
+  .room-table-wrap { overflow-x: auto; margin-top: 8px; }
+
+  .room-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 500px;
+  }
+
+  .room-table th {
+    background: var(--midnight);
+    color: white;
+    padding: 10px 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .room-table th:first-child { border-radius: 8px 0 0 0; }
+  .room-table th:last-child { border-radius: 0 8px 0 0; }
+
+  .room-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .room-table tr:last-child td { border-bottom: none; }
+
+  .room-table input,
+  .room-table select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: 'Inter', sans-serif;
+    background: var(--snow);
+  }
+
+  .room-table input:focus,
+  .room-table select:focus {
+    outline: none;
+    border-color: var(--glacier);
+    background: white;
+  }
+
+  /* Add row button */
+  .add-row-btn {
+    margin-top: 10px;
+    background: none;
+    border: 1.5px dashed var(--glacier);
+    color: var(--glacier);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  .add-row-btn:hover {
+    background: rgba(74,144,217,0.05);
+  }
+
+  /* Offer block */
+  .offer-block {
+    background: var(--snow);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .offer-block .offer-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--saffron);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Radio/Checkbox group */
+  .radio-group, .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .radio-group label, .check-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--snow);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 0;
+  }
+
+  .radio-group input, .check-group input { display: none; }
+
+  .radio-group label.selected,
+  .check-group label.selected {
+    border-color: var(--glacier);
+    background: rgba(74,144,217,0.08);
+    color: var(--glacier);
+  }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Navigation */
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .btn-back {
+    flex: 1;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--glacier); color: var(--glacier); }
+
+  .btn-next {
+    flex: 2;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--midnight), var(--deep-blue));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(13,27,42,0.3); }
+
+  .btn-submit {
+    flex: 2;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--saffron), #D4922A);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(232,168,56,0.4); }
+
+  /* Success */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+
+  .success-screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+  .success-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--midnight);
+    margin-bottom: 12px;
+  }
+
+  .success-sub {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Section divider label */
+  .divider-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 20px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--mist);
+  }
+
+  /* Type block */
+  .type-block {
+    background: var(--snow);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .type-block .type-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--midnight);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 420px) {
+    .two-col { grid-template-columns: 1fr; }
+    .hero-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">Stay<span>Ease</span></div>
+  <div class="header-tag">Hotel Setup</div>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span id="progressText">Part 1 of 7 — Basic Info</span>
+    <span id="progressPct">14%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:14%"></div>
+  </div>
+</div>
+
+<!-- Hero (only on step 1) -->
+<div class="hero" id="heroSection">
+  <div class="hero-title">Hunny bhai, <span>StayEase</span><br>setup karte hain! 🏔</div>
+  <div class="hero-sub">Ek baar yeh form fill kar do — phir AI system Hotel Abu Palace ka sara kaam sambhal lega.</div>
+  <div class="hero-note">📱 Text ya voice note dono chalte hain — jo easy lage!</div>
+</div>
+
+<!-- Form -->
+<div class="main">
+<form id="mainForm" action="https://formspree.io/f/mgojzvpy" method="POST">
+
+  <!-- Hidden fields for room data -->
+  <input type="hidden" name="_subject" value="StayEase Hotel Onboarding — Hotel Abu Palace">
+  <input type="hidden" name="form_version" value="1.0">
+
+  <!-- ===================== PART 1 — BASIC INFO ===================== -->
+  <div class="section active" id="section1">
+    <div class="section-header">
+      <div class="section-icon">🏨</div>
+      <div>
+        <div class="section-title">Hotel ki Basic Info</div>
+        <div class="section-sub">Simple details — 2 minute ka kaam!</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Hotel ka Official Naam</label>
+      <div class="hint">Jaise booking sites pe likha hota hai</div>
+      <input type="text" name="hotel_name" placeholder="Jaise: Hotel Abu Palace" required>
+    </div>
+
+    <div class="field">
+      <label>Location / Landmark</label>
+      <div class="hint">Leh mein exactly kahan hai?</div>
+      <input type="text" name="location" placeholder="Jaise: Main Market ke paas, Leh">
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Check-in Time</label>
+        <input type="text" name="checkin_time" placeholder="Jaise: 12:00 PM">
+      </div>
+      <div class="field">
+        <label>Check-out Time</label>
+        <input type="text" name="checkout_time" placeholder="Jaise: 11:00 AM">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Staff kaun kaun si Language mein baat kar sakta hai?</label>
+      <div class="check-group" id="lang-group">
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="languages" value="Hindi"> Hindi</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="languages" value="English"> English</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="languages" value="Ladakhi"> Ladakhi</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="languages" value="Punjabi"> Punjabi</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Hotel ki Sabse Khaas Baat (1-2 lines)</label>
+      <div class="hint">Jo tujhe sabse zyada pasand hai apne hotel ke baare mein</div>
+      <textarea name="hotel_usp" placeholder="Jaise: Best mountain view rooms in Leh, personal service, homely feel..."></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-next" onclick="goToSection(2)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 2 — ROOMS ===================== -->
+  <div class="section" id="section2">
+    <div class="section-header">
+      <div class="section-icon">🛏️</div>
+      <div>
+        <div class="section-title">Rooms ki Detail</div>
+        <div class="section-sub">Room types aur har room ki info</div>
+      </div>
+    </div>
+
+    <div class="divider-label">Room Types</div>
+
+    <div class="type-block">
+      <div class="type-label">Type 1</div>
+      <div class="field">
+        <label>Type ka Naam</label>
+        <input type="text" name="room_type1_name" placeholder="Jaise: Deluxe Room">
+      </div>
+      <div class="field">
+        <label>Description (2-3 lines)</label>
+        <textarea name="room_type1_desc" placeholder="Kya khas hai is type mein..." style="min-height:60px"></textarea>
+      </div>
+      <div class="field">
+        <label>Amenities</label>
+        <input type="text" name="room_type1_amenities" placeholder="Jaise: AC, Geyser, TV, Mountain View, Attached Bathroom">
+      </div>
+    </div>
+
+    <div class="type-block">
+      <div class="type-label">Type 2</div>
+      <div class="field">
+        <label>Type ka Naam</label>
+        <input type="text" name="room_type2_name" placeholder="Jaise: Premium Room">
+      </div>
+      <div class="field">
+        <label>Description (2-3 lines)</label>
+        <textarea name="room_type2_desc" placeholder="Kya khas hai is type mein..." style="min-height:60px"></textarea>
+      </div>
+      <div class="field">
+        <label>Amenities</label>
+        <input type="text" name="room_type2_amenities" placeholder="Jaise: AC, Geyser, TV, Valley View, Balcony, Attached Bathroom">
+      </div>
+    </div>
+
+    <div class="divider-label">Room-wise Mapping</div>
+    <div class="hint" style="margin-bottom:10px; font-size:12px; color:var(--text-muted)">Khud room ko koi ID de — 101, A1, GF-1 — jo easy lage tujhe manage karne mein!</div>
+
+    <div class="room-table-wrap">
+      <table class="room-table">
+        <thead>
+          <tr>
+            <th>Room ID</th>
+            <th>Type</th>
+            <th>Floor</th>
+            <th>View</th>
+            <th>Bed</th>
+            <th>Special</th>
+          </tr>
+        </thead>
+        <tbody id="roomTableBody">
+          <!-- rows added by JS -->
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="add-row-btn" onclick="addRoomRow()">+ Ek aur Room Add Karo</button>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(1)">← Wapas</button>
+      <button type="button" class="btn-next" onclick="goToSection(3)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 3 — PRICING ===================== -->
+  <div class="section" id="section3">
+    <div class="section-header">
+      <div class="section-icon">💰</div>
+      <div>
+        <div class="section-title">Pricing & Offers</div>
+        <div class="section-sub">Room-wise rates aur active offers</div>
+      </div>
+    </div>
+
+    <div class="divider-label">Base Pricing (Per Room Type)</div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Type 1 — Off Season Price</label>
+        <input type="text" name="type1_off_price" placeholder="₹ per night">
+      </div>
+      <div class="field">
+        <label>Type 1 — Peak Season Price</label>
+        <input type="text" name="type1_peak_price" placeholder="₹ per night">
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Type 2 — Off Season Price</label>
+        <input type="text" name="type2_off_price" placeholder="₹ per night">
+      </div>
+      <div class="field">
+        <label>Type 2 — Peak Season Price</label>
+        <input type="text" name="type2_peak_price" placeholder="₹ per night">
+      </div>
+    </div>
+
+    <div class="divider-label">Season Dates</div>
+    <div class="two-col">
+      <div class="field">
+        <label>Peak Season Start</label>
+        <input type="text" name="peak_start" placeholder="Jaise: June 1">
+      </div>
+      <div class="field">
+        <label>Peak Season End</label>
+        <input type="text" name="peak_end" placeholder="Jaise: September 30">
+      </div>
+    </div>
+
+    <div class="divider-label">Inclusions</div>
+    <div class="field">
+      <label>Breakfast Include Hai?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'breakfast')"><input type="radio" name="breakfast" value="Haan - Include Hai"> ✅ Haan</label>
+        <label onclick="toggleRadio(this, 'breakfast')"><input type="radio" name="breakfast" value="Nahi"> ❌ Nahi</label>
+        <label onclick="toggleRadio(this, 'breakfast')"><input type="radio" name="breakfast" value="Paid"> 💰 Paid Extra</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Airport Pickup Include Hai?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'pickup_inc')"><input type="radio" name="pickup_included" value="Free - Include Hai"> ✅ Free</label>
+        <label onclick="toggleRadio(this, 'pickup_inc')"><input type="radio" name="pickup_included" value="Paid"> 💰 Paid</label>
+        <label onclick="toggleRadio(this, 'pickup_inc')"><input type="radio" name="pickup_included" value="Available Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+
+    <div class="divider-label">Active Offers (Agar koi hai toh)</div>
+
+    <div class="offer-block">
+      <div class="offer-title">Offer 1</div>
+      <div class="field">
+        <label>Offer ka Naam</label>
+        <input type="text" name="offer1_name" placeholder="Jaise: Summer Special">
+      </div>
+      <div class="field">
+        <label>Offer Details</label>
+        <input type="text" name="offer1_details" placeholder="Jaise: 20% off on Deluxe rooms">
+      </div>
+      <div class="field">
+        <label>Valid Till</label>
+        <input type="text" name="offer1_validity" placeholder="Jaise: August 31, 2025">
+      </div>
+    </div>
+
+    <div class="offer-block">
+      <div class="offer-title">Offer 2 (Optional)</div>
+      <div class="field">
+        <label>Offer ka Naam</label>
+        <input type="text" name="offer2_name" placeholder="Jaise: Couple Package">
+      </div>
+      <div class="field">
+        <label>Offer Details</label>
+        <input type="text" name="offer2_details" placeholder="Jaise: Free candlelight dinner">
+      </div>
+      <div class="field">
+        <label>Valid Till</label>
+        <input type="text" name="offer2_validity" placeholder="Jaise: December 31, 2025">
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(2)">← Wapas</button>
+      <button type="button" class="btn-next" onclick="goToSection(4)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 4 — USPs ===================== -->
+  <div class="section" id="section4">
+    <div class="section-header">
+      <div class="section-icon">🌟</div>
+      <div>
+        <div class="section-title">Hotel ki Khaas Baatein</div>
+        <div class="section-sub">Yahi AI content mein use karega!</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Competitor Se Alag Kya Hai Hotel Abu Palace?</label>
+      <textarea name="usp_differentiation" placeholder="Jaise: Personal attention, home-like feel, best location..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Sabse Achha View Kaun Se Room Se Dikhta Hai?</label>
+      <input type="text" name="best_view_room" placeholder="Jaise: Room 301, 302 — direct Stok Kangri view">
+    </div>
+
+    <div class="field">
+      <label>Sunrise / Sunset View Hai?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'sunrise')"><input type="radio" name="sunrise_view" value="Sunrise View Hai"> 🌅 Sunrise</label>
+        <label onclick="toggleRadio(this, 'sunrise')"><input type="radio" name="sunrise_view" value="Sunset View Hai"> 🌇 Sunset</label>
+        <label onclick="toggleRadio(this, 'sunrise')"><input type="radio" name="sunrise_view" value="Dono Hain"> ✨ Dono</label>
+        <label onclick="toggleRadio(this, 'sunrise')"><input type="radio" name="sunrise_view" value="Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Hotel mein koi Special Spot hai? (Rooftop, Garden, etc.)</label>
+      <input type="text" name="special_spot" placeholder="Jaise: Rooftop seating area with 360° mountain view">
+    </div>
+
+    <div class="field">
+      <label>Mostly Kaun Aata Hai?</label>
+      <div class="check-group">
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="guest_type" value="Families"> 👨‍👩‍👧 Families</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="guest_type" value="Couples"> 💑 Couples</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="guest_type" value="Solo"> 🎒 Solo</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="guest_type" value="Groups"> 👥 Groups</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Guests Kahan Se Aate Hain Mostly?</label>
+      <input type="text" name="guest_origin" placeholder="Jaise: Mumbai, Delhi, South India, Kolkata">
+    </div>
+
+    <div class="field">
+      <label>Guests Sabse Zyada Kya Compliment Dete Hain?</label>
+      <textarea name="guest_compliments" placeholder="Jaise: Staff ka behavior, khana, view, cleanliness..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Hotel Se Main Market Kitni Door Hai?</label>
+      <input type="text" name="market_distance" placeholder="Jaise: 5 minute walk, 2 km">
+    </div>
+
+    <div class="field">
+      <label>Paas Mein Kya Famous Hai? (Attractions)</label>
+      <textarea name="nearby_attractions" placeholder="Jaise: Shanti Stupa 10 min, Leh Palace 5 min, Magnetic Hill 1 hr..."></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(3)">← Wapas</button>
+      <button type="button" class="btn-next" onclick="goToSection(5)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 5 — POLICIES ===================== -->
+  <div class="section" id="section5">
+    <div class="section-header">
+      <div class="section-icon">📋</div>
+      <div>
+        <div class="section-title">Hotel Policies</div>
+        <div class="section-sub">Rules aur terms — guests ke liye zaroori hai!</div>
+      </div>
+    </div>
+
+    <div class="divider-label">Cancellation</div>
+    <div class="field">
+      <label>Free Cancellation Kitne Din Pehle Tak?</label>
+      <input type="text" name="free_cancel_days" placeholder="Jaise: 3 din pehle tak free">
+    </div>
+    <div class="field">
+      <label>Cancellation Charge (Uske Baad)?</label>
+      <input type="text" name="cancel_charge" placeholder="Jaise: 1 raat ka charge / 50% amount">
+    </div>
+    <div class="field">
+      <label>No Show Policy</label>
+      <input type="text" name="no_show" placeholder="Jaise: Full amount charged">
+    </div>
+
+    <div class="divider-label">Guest Policy</div>
+    <div class="two-col">
+      <div class="field">
+        <label>Unmarried Couples?</label>
+        <div class="radio-group" style="flex-direction: column; gap: 6px;">
+          <label onclick="toggleRadio(this, 'couples')"><input type="radio" name="unmarried_couples" value="Allowed"> ✅ Allowed</label>
+          <label onclick="toggleRadio(this, 'couples')"><input type="radio" name="unmarried_couples" value="Not Allowed"> ❌ Not Allowed</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Pets?</label>
+        <div class="radio-group" style="flex-direction: column; gap: 6px;">
+          <label onclick="toggleRadio(this, 'pets')"><input type="radio" name="pets" value="Allowed"> ✅ Allowed</label>
+          <label onclick="toggleRadio(this, 'pets')"><input type="radio" name="pets" value="Not Allowed"> ❌ Not Allowed</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Extra Bed Available Hai?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'extra_bed')"><input type="radio" name="extra_bed" value="Free"> ✅ Free</label>
+        <label onclick="toggleRadio(this, 'extra_bed')"><input type="radio" name="extra_bed" value="Paid"> 💰 Paid</label>
+        <label onclick="toggleRadio(this, 'extra_bed')"><input type="radio" name="extra_bed" value="Available Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Extra Bed Charge (Agar Paid hai toh)</label>
+      <input type="text" name="extra_bed_charge" placeholder="₹ per night">
+    </div>
+
+    <div class="divider-label">Payment</div>
+    <div class="field">
+      <label>Payment Modes Accepted</label>
+      <div class="check-group">
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="payment_mode" value="Cash"> 💵 Cash</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="payment_mode" value="UPI"> 📱 UPI</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="payment_mode" value="Card"> 💳 Card</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="payment_mode" value="Bank Transfer"> 🏦 Bank Transfer</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Advance Payment Required?</label>
+      <input type="text" name="advance_payment" placeholder="Jaise: 30% advance, baaki check-in pe">
+    </div>
+    <div class="field">
+      <label>GST Details</label>
+      <input type="text" name="gst" placeholder="Jaise: 12% GST extra / GST included">
+    </div>
+
+    <div class="divider-label">House Rules</div>
+    <div class="two-col">
+      <div class="field">
+        <label>Smoking?</label>
+        <div class="radio-group" style="flex-direction: column; gap: 6px;">
+          <label onclick="toggleRadio(this, 'smoking')"><input type="radio" name="smoking" value="Allowed"> ✅ Allowed</label>
+          <label onclick="toggleRadio(this, 'smoking')"><input type="radio" name="smoking" value="Designated Area Only"> 🚬 Area Only</label>
+          <label onclick="toggleRadio(this, 'smoking')"><input type="radio" name="smoking" value="Not Allowed"> ❌ Not Allowed</label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Alcohol?</label>
+        <div class="radio-group" style="flex-direction: column; gap: 6px;">
+          <label onclick="toggleRadio(this, 'alcohol')"><input type="radio" name="alcohol" value="Allowed"> ✅ Allowed</label>
+          <label onclick="toggleRadio(this, 'alcohol')"><input type="radio" name="alcohol" value="Not Allowed"> ❌ Not Allowed</label>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Quiet Hours (Agar koi rule hai toh)</label>
+      <input type="text" name="quiet_hours" placeholder="Jaise: 10 PM ke baad silence">
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(4)">← Wapas</button>
+      <button type="button" class="btn-next" onclick="goToSection(6)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 6 — SERVICES ===================== -->
+  <div class="section" id="section6">
+    <div class="section-header">
+      <div class="section-icon">🚗</div>
+      <div>
+        <div class="section-title">Services & Facilities</div>
+        <div class="section-sub">Kya kya milta hai guests ko?</div>
+      </div>
+    </div>
+
+    <div class="divider-label">Transport</div>
+    <div class="field">
+      <label>Airport Pickup Charge</label>
+      <input type="text" name="airport_pickup_charge" placeholder="₹ / Free (agar include hai toh 0)">
+    </div>
+    <div class="field">
+      <label>Airport Drop Available?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'drop')"><input type="radio" name="airport_drop" value="Haan - Free"> ✅ Free</label>
+        <label onclick="toggleRadio(this, 'drop')"><input type="radio" name="airport_drop" value="Haan - Paid"> 💰 Paid</label>
+        <label onclick="toggleRadio(this, 'drop')"><input type="radio" name="airport_drop" value="Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>Koi Aur Transport Service?</label>
+      <input type="text" name="other_transport" placeholder="Jaise: Local sightseeing, taxi arrange karna">
+    </div>
+
+    <div class="divider-label">Food & Dining</div>
+    <div class="field">
+      <label>Restaurant / Dining Available?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'restaurant')"><input type="radio" name="restaurant" value="Full Restaurant"> 🍽️ Full Restaurant</label>
+        <label onclick="toggleRadio(this, 'restaurant')"><input type="radio" name="restaurant" value="Breakfast Only"> 🥐 Breakfast Only</label>
+        <label onclick="toggleRadio(this, 'restaurant')"><input type="radio" name="restaurant" value="Room Service Only"> 🛎️ Room Service</label>
+        <label onclick="toggleRadio(this, 'restaurant')"><input type="radio" name="restaurant" value="Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label>Breakfast Timing</label>
+        <input type="text" name="breakfast_time" placeholder="Jaise: 7-10 AM">
+      </div>
+      <div class="field">
+        <label>Dinner Timing</label>
+        <input type="text" name="dinner_time" placeholder="Jaise: 7-10 PM">
+      </div>
+    </div>
+    <div class="field">
+      <label>Special Diet Options</label>
+      <div class="check-group">
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="diet" value="Veg"> 🥗 Veg</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="diet" value="Jain"> Jain</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="diet" value="Non-Veg"> 🍗 Non-Veg</label>
+        <label onclick="toggleCheck(this)"><input type="checkbox" name="diet" value="Gluten Free"> Gluten Free</label>
+      </div>
+    </div>
+
+    <div class="divider-label">Amenities</div>
+    <div class="two-col">
+      <div class="field">
+        <label>WiFi Speed</label>
+        <input type="text" name="wifi" placeholder="Jaise: 20 Mbps, Good speed">
+      </div>
+      <div class="field">
+        <label>Parking</label>
+        <input type="text" name="parking" placeholder="Free / ₹ charge / Nahi">
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label>Hot Water</label>
+        <input type="text" name="hot_water" placeholder="Jaise: 24 hrs / 6-10 AM">
+      </div>
+      <div class="field">
+        <label>Room Heater</label>
+        <div class="radio-group">
+          <label onclick="toggleRadio(this, 'heater')"><input type="radio" name="heater" value="Haan"> ✅</label>
+          <label onclick="toggleRadio(this, 'heater')"><input type="radio" name="heater" value="Nahi"> ❌</label>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Laundry Service?</label>
+      <div class="radio-group">
+        <label onclick="toggleRadio(this, 'laundry')"><input type="radio" name="laundry" value="Free"> ✅ Free</label>
+        <label onclick="toggleRadio(this, 'laundry')"><input type="radio" name="laundry" value="Paid"> 💰 Paid</label>
+        <label onclick="toggleRadio(this, 'laundry')"><input type="radio" name="laundry" value="Nahi"> ❌ Nahi</label>
+      </div>
+    </div>
+
+    <div class="divider-label">Activities & Special Requests</div>
+    <div class="field">
+      <label>Local Tours Offer Karte Ho?</label>
+      <textarea name="tours" placeholder="Jaise: Pangong Lake day trip, Nubra Valley tour, tie-up with XYZ Travels..."></textarea>
+    </div>
+    <div class="field">
+      <label>Special Occasion Services (Decoration, Cake, etc.)</label>
+      <textarea name="special_services" placeholder="Jaise: Birthday decoration ₹500, Cake arrangement ₹300..."></textarea>
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label>Early Check-in?</label>
+        <input type="text" name="early_checkin" placeholder="Free / ₹ charge / Subject to availability">
+      </div>
+      <div class="field">
+        <label>Late Check-out?</label>
+        <input type="text" name="late_checkout" placeholder="Free / ₹ charge / Till 2 PM free">
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(5)">← Wapas</button>
+      <button type="button" class="btn-next" onclick="goToSection(7)">Aage Badho →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PART 7 — SOCIAL & FINAL ===================== -->
+  <div class="section" id="section7">
+    <div class="section-header">
+      <div class="section-icon">📱</div>
+      <div>
+        <div class="section-title">Social Media & Contact</div>
+        <div class="section-sub">Last step — bas yeh baaki hai!</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Instagram Handle</label>
+      <input type="text" name="instagram" placeholder="@hotelabuplaceladakh">
+    </div>
+    <div class="field">
+      <label>Google Business Name (Jaise Google Maps pe dikhta hai)</label>
+      <input type="text" name="google_business" placeholder="Hotel Abu Palace Leh">
+    </div>
+    <div class="field">
+      <label>WhatsApp Number (Booking ke liye)</label>
+      <input type="text" name="whatsapp" placeholder="+91 XXXXX XXXXX">
+    </div>
+    <div class="field">
+      <label>Website (Agar hai toh)</label>
+      <input type="text" name="website" placeholder="www.hotelabuplaceladakh.com">
+    </div>
+
+    <div class="divider-label">Koi Aur Zaroori Baat?</div>
+    <div class="field">
+      <label>Jo Main Chhoot Gaya Hoga — Yahan Likh Do!</label>
+      <textarea name="additional_info" placeholder="Kuch bhi — hotel ki story, koi khaas achievement, seasonal closing dates..." style="min-height:100px"></textarea>
+    </div>
+
+    <div style="background: linear-gradient(135deg, rgba(13,27,42,0.05), rgba(74,144,217,0.05)); border-radius: 12px; padding: 16px; margin: 20px 0; border: 1px solid var(--border);">
+      <div style="font-size: 13px; font-weight: 700; color: var(--midnight); margin-bottom: 6px;">🎉 Almost Done!</div>
+      <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">Yeh submit karte hi StayEase ka AI system Hotel Abu Palace ko samajhna shuru karega. Social media content, guest queries, offers — sab handle ho jaayega!</div>
+    </div>
+
+    <div class="nav-btns">
+      <button type="button" class="btn-back" onclick="goToSection(6)">← Wapas</button>
+      <button type="submit" class="btn-submit">🚀 Submit Karo!</button>
+    </div>
+  </div>
+
+</form>
+
+<!-- Success Screen -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">🏔️</div>
+  <div class="success-title">Shukriya, Hunny bhai!</div>
+  <div class="success-sub">Hotel Abu Palace ka sara data mil gaya.<br><br>StayEase ab tere hotel ke liye kaam shuru karega — content, offers, guests sab handle hoga! 🙏</div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+  const sections = 7;
+  const progressLabels = [
+    'Part 1 of 7 — Basic Info',
+    'Part 2 of 7 — Rooms',
+    'Part 3 of 7 — Pricing',
+    'Part 4 of 7 — USPs',
+    'Part 5 of 7 — Policies',
+    'Part 6 of 7 — Services',
+    'Part 7 of 7 — Social & Final'
+  ];
+
+  let currentSection = 1;
+  let roomCount = 0;
+
+  function goToSection(n) {
+    document.getElementById('section' + currentSection).classList.remove('active');
+    document.getElementById('section' + n).classList.add('active');
+    currentSection = n;
+
+    // Progress
+    const pct = Math.round((n / sections) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = progressLabels[n - 1];
+    document.getElementById('progressPct').textContent = pct + '%';
+
+    // Hide hero after step 1
+    document.getElementById('heroSection').style.display = n === 1 ? 'block' : 'none';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleRadio(el, group) {
+    document.querySelectorAll('[name="' + group + '"]').forEach(inp => {
+      inp.parentElement.classList.remove('selected');
+    });
+    el.classList.add('selected');
+    el.querySelector('input').checked = true;
+  }
+
+  // Fix: radio toggle by actual name attribute
+  function toggleRadio(el, group) {
+    const inp = el.querySelector('input');
+    const name = inp ? inp.name : group;
+    document.querySelectorAll('input[name="' + name + '"]').forEach(i => {
+      i.parentElement.classList.remove('selected');
+    });
+    el.classList.add('selected');
+    if (inp) inp.checked = true;
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('selected');
+    const inp = el.querySelector('input');
+    if (inp) inp.checked = !inp.checked;
+  }
+
+  // Room table
+  function addRoomRow() {
+    roomCount++;
+    const tbody = document.getElementById('roomTableBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" name="room_${roomCount}_id" placeholder="Jaise 101"></td>
+      <td>
+        <select name="room_${roomCount}_type">
+          <option value="">Type</option>
+          <option>Type 1</option>
+          <option>Type 2</option>
+        </select>
+      </td>
+      <td>
+        <select name="room_${roomCount}_floor">
+          <option value="">Floor</option>
+          <option>Ground</option>
+          <option>1st</option>
+          <option>2nd</option>
+          <option>3rd</option>
+          <option>Top/Roof</option>
+        </select>
+      </td>
+      <td>
+        <select name="room_${roomCount}_view">
+          <option value="">View</option>
+          <option>Mountain</option>
+          <option>Valley</option>
+          <option>Courtyard</option>
+          <option>Street</option>
+          <option>Mixed</option>
+        </select>
+      </td>
+      <td>
+        <select name="room_${roomCount}_bed">
+          <option value="">Bed</option>
+          <option>Single</option>
+          <option>Double</option>
+          <option>Twin</option>
+          <option>King</option>
+        </select>
+      </td>
+      <td><input type="text" name="room_${roomCount}_special" placeholder="Koi khaas baat"></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // Add initial 5 rows
+  for (let i = 0; i < 5; i++) addRoomRow();
+
+  // Form submit
+  document.getElementById('mainForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        document.getElementById('section7').classList.remove('active');
+        document.getElementById('heroSection').style.display = 'none';
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('progressText').textContent = 'Completed! ✅';
+        document.getElementById('progressPct').textContent = '100%';
+        document.getElementById('successScreen').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        alert('Kuch problem aa gayi! Dobara try karo.');
+      }
+    } catch (err) {
+      alert('Network error! Internet check karo aur dobara try karo.');
+    }
+  });
+</script>
+</body>
+</html>
