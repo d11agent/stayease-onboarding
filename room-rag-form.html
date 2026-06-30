@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayEase — Room & RAG Setup</title>
+<style>
+  :root{
+    --midnight:#0a1628; --glacier:#3b82c4; --gold:#d4a843; --bg:#0d1b2e;
+    --card:#13243d; --text:#e8edf4; --muted:#8aa0bf; --border:#22395c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:linear-gradient(180deg,var(--midnight),var(--bg));
+    color:var(--text); font-family:'Segoe UI',system-ui,sans-serif;
+    min-height:100vh; padding:0 0 60px;
+  }
+  header{
+    background:var(--midnight); padding:24px 20px; text-align:center;
+    border-bottom:2px solid var(--gold);
+  }
+  header h1{color:var(--gold); font-size:24px; letter-spacing:1px;}
+  header p{color:var(--muted); font-size:13px; margin-top:6px;}
+  .progress-wrap{padding:14px 20px; background:var(--card);}
+  .progress-bar{height:6px; background:var(--border); border-radius:4px; overflow:hidden;}
+  .progress-fill{height:100%; background:linear-gradient(90deg,var(--glacier),var(--gold)); width:0%; transition:width .3s;}
+  .progress-text{font-size:12px; color:var(--muted); margin-top:6px; text-align:right;}
+  .container{max-width:600px; margin:0 auto; padding:20px;}
+  .section{
+    background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:20px; margin-bottom:16px;
+  }
+  .section h2{color:var(--gold); font-size:17px; margin-bottom:4px;}
+  .section .sub{color:var(--muted); font-size:12px; margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:13px; color:var(--text); margin-bottom:6px; font-weight:600;}
+  .field .hint{color:var(--muted); font-size:11px; margin-bottom:6px; display:block;}
+  input,textarea,select{
+    width:100%; background:var(--midnight); border:1px solid var(--border);
+    color:var(--text); padding:10px 12px; border-radius:8px; font-size:14px;
+  }
+  textarea{min-height:60px; resize:vertical;}
+  .room-block{
+    border:1px dashed var(--glacier); border-radius:10px; padding:14px; margin-bottom:12px;
+    background:rgba(59,130,196,0.05);
+  }
+  .room-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .add-btn,.remove-btn{
+    background:none; border:1px solid var(--glacier); color:var(--glacier);
+    padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; margin-top:6px;
+  }
+  .remove-btn{border-color:#c45a5a; color:#c45a5a; float:right;}
+  .submit-btn{
+    width:100%; background:var(--gold); color:var(--midnight); font-weight:700;
+    padding:16px; border:none; border-radius:10px; font-size:16px; cursor:pointer; margin-top:10px;
+  }
+  .submit-btn:disabled{opacity:0.5;}
+  .status{text-align:center; padding:14px; font-size:14px; display:none;}
+  .status.success{color:#5dd39e; display:block;}
+  .status.error{color:#e07a7a; display:block;}
+  .done-screen{display:none; text-align:center; padding:60px 20px;}
+  .done-screen h2{color:var(--gold); font-size:22px; margin-bottom:10px;}
+  .done-screen p{color:var(--muted); font-size:14px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏔 StayEase</h1>
+  <p>Room & Hotel Details — Voice Agent Setup</p>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0% complete</div>
+</div>
+
+<div class="container" id="formContainer">
+
+  <div class="section">
+    <h2>Room Types</h2>
+    <span class="sub">Pehle apne room types define kar (Deluxe, Premium, etc.)</span>
+    <div id="roomTypesWrap"></div>
+    <button type="button" class="add-btn" onclick="addRoomType()">+ Room Type Add Kar</button>
+  </div>
+
+  <div class="section">
+    <h2>Individual Rooms</h2>
+    <span class="sub">Har room ka apna ID de (jaise 101, A1, Ground-1) — ek baar set hone ke baad change nahi hoga</span>
+    <div id="roomsWrap"></div>
+    <button type="button" class="add-btn" onclick="addRoom()">+ Room Add Kar</button>
+  </div>
+
+  <div class="section">
+    <h2>Pricing & Season</h2>
+    <div class="field"><label>Peak Season Start</label><input id="peakStart" placeholder="e.g. May"></div>
+    <div class="field"><label>Peak Season End</label><input id="peakEnd" placeholder="e.g. September"></div>
+    <div class="field"><label>Breakfast Included?</label>
+      <select id="breakfast"><option>Haan</option><option>Nahi</option></select>
+    </div>
+    <div class="field"><label>Airport Pickup</label>
+      <select id="pickup"><option>Free</option><option selected>Paid</option></select>
+    </div>
+    <div class="field"><label>Agar Paid hai, exact price (₹)</label><input id="pickupPrice" placeholder="e.g. 500"></div>
+    <div class="field"><label>Extra Bed Charge (₹)</label><input id="extraBed" placeholder="N/A agar nahi hai"></div>
+  </div>
+
+  <div class="section">
+    <h2>Active Offers</h2>
+    <div id="offersWrap"></div>
+    <button type="button" class="add-btn" onclick="addOffer()">+ Offer Add Kar</button>
+  </div>
+
+  <div class="section">
+    <h2>Policies</h2>
+    <div class="field"><label>Check-in Time</label><input id="checkin"></div>
+    <div class="field"><label>Check-out Time</label><input id="checkout"></div>
+    <div class="field"><label>Cancellation Policy (exact terms)</label><textarea id="cancellation"></textarea></div>
+    <div class="field"><label>Child Policy</label><textarea id="childPolicy"></textarea></div>
+    <div class="field"><label>Pet Policy</label><input id="petPolicy"></div>
+    <div class="field"><label>Payment Modes Accepted</label><input id="paymentModes"></div>
+    <div class="field"><label>ID Proof Required</label><input id="idProof"></div>
+  </div>
+
+  <div class="section">
+    <h2>Services & Facilities</h2>
+    <div class="field"><label>Restaurant (Y/N, cuisine, timing)</label><input id="restaurant"></div>
+    <div class="field"><label>Room Service</label><input id="roomService"></div>
+    <div class="field"><label>WiFi</label><input id="wifi" placeholder="Free / Paid"></div>
+    <div class="field"><label>Parking</label><input id="parking"></div>
+    <div class="field"><label>Laundry</label><input id="laundry"></div>
+    <div class="field"><label>Local Tours/Activities (with approx price)</label><textarea id="activities"></textarea></div>
+  </div>
+
+  <div class="section">
+    <h2>USPs & Guest Experience</h2>
+    <div class="field"><label>Hotel ki sabse khaas baat</label><textarea id="uspMain"></textarea></div>
+    <div class="field"><label>Hotel White Yak se kaise alag hai</label><textarea id="uspCompetitor"></textarea></div>
+    <div class="field"><label>Best view wala room kaunsa hai aur kyun</label><input id="bestRoom"></div>
+    <div class="field"><label>Sunrise/Sunset view kis room se</label><input id="sunView"></div>
+    <div class="field"><label>Mostly kaun guests aate hain</label><input id="guestType" placeholder="Families/Couples/Solo/Groups"></div>
+    <div class="field"><label>Guests sabse zyada kya compliment karte hain</label><textarea id="compliments"></textarea></div>
+  </div>
+
+  <div class="section">
+    <h2>Nearby Attractions</h2>
+    <div class="field"><label>Main market se distance</label><input id="marketDist"></div>
+    <div class="field"><label>Famous nearby places (with distance)</label><textarea id="attractions"></textarea></div>
+  </div>
+
+  <div class="section">
+    <h2>FAQs (Guests baar baar kya poochte hain)</h2>
+    <div id="faqWrap"></div>
+    <button type="button" class="add-btn" onclick="addFaq()">+ FAQ Add Kar</button>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Kar Do ✅</button>
+  <div class="status" id="statusMsg"></div>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div style="font-size:50px;">🙏</div>
+  <h2>Shukriya, Hunny bhai!</h2>
+  <p>Sara data StayEase ke voice agent ke liye save ho gaya hai. Ab AI tere guests ke saare sawaalon ka sahi jawab dega!</p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://edmxyridlawtrmltabkz.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkbXh5cmlkbGF3dHJtbHRhYmt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NTU1NjcsImV4cCI6MjA5ODIzMTU2N30.Iks7LLkiwo2f4F32N_9qa-EXVV9tuooIYuhlxqwzabY";
+const HOTEL_ID = "be72f493-53b1-4e8e-a545-a0046623995d";
+
+let roomTypeCount = 0;
+let roomCount = 0;
+let offerCount = 0;
+let faqCount = 0;
+
+function addRoomType(){
+  roomTypeCount++;
+  const i = roomTypeCount;
+  const div = document.createElement('div');
+  div.className = 'room-block';
+  div.id = 'rt-'+i;
+  div.innerHTML = `
+    <button type="button" class="remove-btn" onclick="document.getElementById('rt-${i}').remove(); updateProgress();">✕</button>
+    <div class="field"><label>Type Naam</label><input class="rt-name" placeholder="e.g. Deluxe"></div>
+    <div class="field"><label>Description (2-3 lines)</label><textarea class="rt-desc"></textarea></div>
+    <div class="field"><label>Amenities</label><input class="rt-amenities" placeholder="AC, TV, Geyser..."></div>
+    <div class="room-grid">
+      <div class="field"><label>Off-Season Price (₹)</label><input class="rt-off"></div>
+      <div class="field"><label>Peak-Season Price (₹)</label><input class="rt-peak"></div>
+    </div>`;
+  document.getElementById('roomTypesWrap').appendChild(div);
+  updateProgress();
+}
+
+function addRoom(){
+  roomCount++;
+  const i = roomCount;
+  const div = document.createElement('div');
+  div.className = 'room-block';
+  div.id = 'room-'+i;
+  div.innerHTML = `
+    <button type="button" class="remove-btn" onclick="document.getElementById('room-${i}').remove(); updateProgress();">✕</button>
+    <div class="room-grid">
+      <div class="field"><label>Room ID</label><input class="room-id" placeholder="101"></div>
+      <div class="field"><label>Type</label><input class="room-type" placeholder="Deluxe"></div>
+      <div class="field"><label>Floor</label><input class="room-floor"></div>
+      <div class="field"><label>View</label>
+        <select class="room-view"><option>Mountain</option><option>Valley</option><option>Courtyard</option><option>Street</option></select>
+      </div>
+      <div class="field"><label>Bed Type</label>
+        <select class="room-bed"><option>Single</option><option>Double</option><option>Twin</option><option>King</option></select>
+      </div>
+      <div class="field"><label>Max Occupancy</label><input class="room-occ"></div>
+      <div class="field"><label>AC/Non-AC</label>
+        <select class="room-ac"><option>AC</option><option>Non-AC</option></select>
+      </div>
+      <div class="field"><label>Attached Bathroom</label>
+        <select class="room-bath"><option>Haan</option><option>Nahi</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Special Feature (agar koi hai)</label><input class="room-special" placeholder="N/A agar nahi hai"></div>`;
+  document.getElementById('roomsWrap').appendChild(div);
+  updateProgress();
+}
+
+function addOffer(){
+  offerCount++;
+  const i = offerCount;
+  const div = document.createElement('div');
+  div.className = 'room-block';
+  div.id = 'offer-'+i;
+  div.innerHTML = `
+    <button type="button" class="remove-btn" onclick="document.getElementById('offer-${i}').remove();">✕</button>
+    <div class="field"><label>Offer Naam</label><input class="offer-name"></div>
+    <div class="field"><label>Details</label><textarea class="offer-details"></textarea></div>
+    <div class="field"><label>Valid Till</label><input class="offer-valid" placeholder="DD/MM"></div>`;
+  document.getElementById('offersWrap').appendChild(div);
+}
+
+function addFaq(){
+  faqCount++;
+  const i = faqCount;
+  const div = document.createElement('div');
+  div.className = 'room-block';
+  div.id = 'faq-'+i;
+  div.innerHTML = `
+    <button type="button" class="remove-btn" onclick="document.getElementById('faq-${i}').remove();">✕</button>
+    <div class="field"><label>Question</label><input class="faq-q"></div>
+    <div class="field"><label>Answer</label><textarea class="faq-a"></textarea></div>`;
+  document.getElementById('faqWrap').appendChild(div);
+}
+
+// start with 2 room types, 1 room, 1 offer, 3 faqs by default
+addRoomType(); addRoomType();
+addRoom();
+addOffer();
+addFaq(); addFaq(); addFaq();
+
+function updateProgress(){
+  const inputs = document.querySelectorAll('#formContainer input, #formContainer textarea, #formContainer select');
+  let filled = 0;
+  inputs.forEach(el=>{ if(el.value && el.value.trim() !== '') filled++; });
+  const pct = inputs.length ? Math.round((filled/inputs.length)*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressText').innerText = pct+'% complete';
+}
+document.addEventListener('input', updateProgress);
+
+async function supaInsert(table, rows){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer '+SUPABASE_KEY,
+      'Prefer':'return=minimal'
+    },
+    body: JSON.stringify(rows)
+  });
+  if(!res.ok){
+    const err = await res.text();
+    throw new Error(table+': '+err);
+  }
+}
+
+async function submitForm(){
+  const btn = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('statusMsg');
+  btn.disabled = true; btn.innerText = 'Submit ho raha hai...';
+  statusEl.className = 'status'; statusEl.innerText='';
+
+  try{
+    // Room types
+    const roomTypes = [...document.querySelectorAll('#roomTypesWrap .room-block')].map(b=>({
+      hotel_id: HOTEL_ID,
+      type_name: b.querySelector('.rt-name').value || 'N/A',
+      description: b.querySelector('.rt-desc').value || 'N/A',
+      amenities: b.querySelector('.rt-amenities').value || 'N/A',
+      off_season_price: b.querySelector('.rt-off').value || 'N/A',
+      peak_season_price: b.querySelector('.rt-peak').value || 'N/A'
+    })).filter(r=>r.type_name!=='N/A');
+    if(roomTypes.length) await supaInsert('room_types', roomTypes);
+
+    // Rooms
+    const rooms = [...document.querySelectorAll('#roomsWrap .room-block')].map(b=>({
+      hotel_id: HOTEL_ID,
+      room_id: b.querySelector('.room-id').value || 'N/A',
+      type: b.querySelector('.room-type').value || 'N/A',
+      floor: b.querySelector('.room-floor').value || 'N/A',
+      view: b.querySelector('.room-view').value,
+      bed_type: b.querySelector('.room-bed').value,
+      max_occupancy: b.querySelector('.room-occ').value || 'N/A',
+      ac_status: b.querySelector('.room-ac').value,
+      attached_bathroom: b.querySelector('.room-bath').value,
+      special_feature: b.querySelector('.room-special').value || 'N/A'
+    })).filter(r=>r.room_id!=='N/A');
+    if(rooms.length) await supaInsert('rooms', rooms);
+
+    // Offers
+    const offers = [...document.querySelectorAll('#offersWrap .room-block')].map(b=>({
+      hotel_id: HOTEL_ID,
+      offer_name: b.querySelector('.offer-name').value || 'N/A',
+      details: b.querySelector('.offer-details').value || 'N/A',
+      valid_till: b.querySelector('.offer-valid').value || 'N/A'
+    })).filter(o=>o.offer_name!=='N/A');
+    if(offers.length) await supaInsert('offers', offers);
+
+    // Hotel details - flatten everything else into category/key/value rows
+    const details = [];
+    const pushIf = (category, key, id) => {
+      const el = document.getElementById(id);
+      if(el && el.value && el.value.trim()!=='') details.push({hotel_id:HOTEL_ID, category, field_key:key, field_value:el.value});
+    };
+    pushIf('pricing','peak_season_start','peakStart');
+    pushIf('pricing','peak_season_end','peakEnd');
+    pushIf('pricing','breakfast_included','breakfast');
+    pushIf('pricing','airport_pickup','pickup');
+    pushIf('pricing','airport_pickup_price','pickupPrice');
+    pushIf('pricing','extra_bed_charge','extraBed');
+    pushIf('policy','checkin_time','checkin');
+    pushIf('policy','checkout_time','checkout');
+    pushIf('policy','cancellation_policy','cancellation');
+    pushIf('policy','child_policy','childPolicy');
+    pushIf('policy','pet_policy','petPolicy');
+    pushIf('policy','payment_modes','paymentModes');
+    pushIf('policy','id_proof_required','idProof');
+    pushIf('services','restaurant','restaurant');
+    pushIf('services','room_service','roomService');
+    pushIf('services','wifi','wifi');
+    pushIf('services','parking','parking');
+    pushIf('services','laundry','laundry');
+    pushIf('services','activities','activities');
+    pushIf('usp','main_usp','uspMain');
+    pushIf('usp','vs_competitor','uspCompetitor');
+    pushIf('usp','best_room','bestRoom');
+    pushIf('usp','sun_view','sunView');
+    pushIf('usp','guest_type','guestType');
+    pushIf('usp','compliments','compliments');
+    pushIf('attractions','market_distance','marketDist');
+    pushIf('attractions','nearby_places','attractions');
+
+    // FAQs
+    [...document.querySelectorAll('#faqWrap .room-block')].forEach((b,idx)=>{
+      const q = b.querySelector('.faq-q').value;
+      const a = b.querySelector('.faq-a').value;
+      if(q && a) details.push({hotel_id:HOTEL_ID, category:'faq', field_key:q, field_value:a});
+    });
+
+    if(details.length) await supaInsert('hotel_details', details);
+
+    document.getElementById('formContainer').style.display='none';
+    document.getElementById('doneScreen').style.display='block';
+  }catch(e){
+    statusEl.className='status error';
+    statusEl.innerText='Error: '+e.message+' — dobara try kar ya Banti ko bata.';
+    btn.disabled=false; btn.innerText='Submit Kar Do ✅';
+  }
+}
+</script>
+</body>
+</html>
